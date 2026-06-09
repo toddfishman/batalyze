@@ -9,15 +9,9 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var authViewModel: AuthenticationViewModel
-    // CameraViewModel is now initialized in BatalyzeApp and can be passed if CameraView is a direct child here.
-    // Or, if CameraView is complex and always needs its own ViewModel, it can initialize it itself or receive it.
-    // For the current structure, let's assume CameraView will get it from environment or initialize its own if needed.
-    // If CameraView is a direct part of this ContentView when authenticated, we might need it here.
-    
-    // Let's create/pass CameraViewModel here for clarity if CameraView is a direct child of ContentView's "authenticated" branch.
-    @StateObject var cameraViewModel = CameraViewModel()
     @EnvironmentObject var purchaseService: PurchaseService // Access PurchaseService
     @State private var showingPaywall = false
+    // CameraView owns its own CameraViewModel (@StateObject), so we don't create one here.
 
 
     var body: some View {
@@ -49,8 +43,7 @@ struct ContentView: View {
                     Spacer()
 
                     CameraView()
-                        .environmentObject(cameraViewModel) // Pass the CameraViewModel
-                    
+
                     Spacer()
 
                     // Button to show Paywall

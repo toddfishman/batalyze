@@ -20,21 +20,10 @@ struct BatalyzeApp: App {
     // For this example, we are initializing it in ContentView.
 
     init() {
-        // Initialize PurchaseService (which configures RevenueCat) early in the app lifecycle.
-        // This is now handled by the @StateObject initialization of purchaseService if initializePurchasesSDK
-        // is called within PurchaseService's init(). Let's ensure it is, or call it here.
-        // PurchaseService.shared.initializePurchasesSDK() // Called in PurchaseService init or here.
-        // For this task, it's called in PurchaseService's init via BatalyzeApp init.
-        // The StateObject wrapper will ensure PurchaseService is initialized.
-        // We also call it explicitly in the previous step's PurchaseService.swift for clarity during SDK setup.
-        // The property wrapper ` @StateObject var purchaseService = PurchaseService.shared` ensures init.
-        // And PurchaseService's init() now calls initializePurchasesSDK()
-        print("BatalyzeApp initialized. AuthenticationViewModel and PurchaseService are being initialized.")
-        
-        // Note: _authViewModel = StateObject(wrappedValue: AuthenticationViewModel())
-        // is implicitly done by Swift for @StateObject. If you need to pass arguments
-        // or have more complex init order, you might do it explicitly, but for simple
-        // default initializers, the property wrapper handles it.
+        // Configure RevenueCat once, up front. This is safe even without a real key:
+        // initializePurchasesSDK() no-ops (and logs) when the config is still a placeholder.
+        PurchaseService.shared.initializePurchasesSDK()
+        print("BatalyzeApp initialized.")
     }
 
     var body: some Scene {

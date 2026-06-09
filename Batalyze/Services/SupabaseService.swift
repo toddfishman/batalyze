@@ -1,58 +1,46 @@
 import Foundation
 import Supabase
 
-class SupabaseService {
+/// Wraps the Supabase client.
+///
+/// The app is designed to launch even when `SupabaseConfig.plist` still contains
+/// placeholder values (e.g. on a fresh checkout). In that case `isConfigured`
+/// is `false`, the client is created against a harmless placeholder URL, and any
+/// network calls simply fail gracefully — the user lands on the login screen
+/// rather than the app crashing at startup.
+final class SupabaseService {
     static let shared = SupabaseService()
 
     let client: SupabaseClient
+    let isConfigured: Bool
 
     private init() {
-        // Ensure the plist is located in the Resources directory if that's where it was placed.
-        // Bundle.main.path will search the main bundle's resources.
-        guard let plistPath = Bundle.main.path(forResource: "SupabaseConfig", ofType: "plist") else {
-            fatalError("SupabaseConfig.plist not found. Ensure it's added to the project and target, and is in a discoverable location like 'Resources'.")
-        }
-        
-        guard let plist = NSDictionary(contentsOfFile: plistPath) else {
-            fatalError("Could not read SupabaseConfig.plist. Check its format and integrity.")
+        var url = URL(string: "https://placeholder.supabase.co")!
+        var key = "placeholder-anon-key"
+        var configured = false
+
+        if let plistPath = Bundle.main.path(forResource: "SupabaseConfig", ofType: "plist"),
+           let plist = NSDictionary(contentsOfFile: plistPath),
+           let urlString = plist["SUPABASE_URL"] as? String,
+           let anonKey = plist["SUPABASE_ANON_KEY"] as? String,
+           !urlString.uppercased().contains("YOUR_SUPABASE_URL_HERE"),
+           !anonKey.uppercased().contains("YOUR_SUPABASE_ANON_KEY_HERE"),
+           !urlString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           !anonKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           let parsedURL = URL(string: urlString) {
+            url = parsedURL
+            key = anonKey
+            configured = true
+        } else {
+            print("⚠️ SupabaseService: SupabaseConfig.plist is missing or still contains placeholder values. " +
+                  "Running in offline mode — authentication is disabled until real credentials are provided.")
         }
 
-        guard let supabaseURLString = plist["SUPABASE_URL"] as? String,
-              let supabaseAnonKey = plist["SUPABASE_ANON_KEY"] as? String else {
-            fatalError("SUPABASE_URL or SUPABASE_ANON_KEY not found or not strings in SupabaseConfig.plist.")
-        }
+        self.client = SupabaseClient(supabaseURL: url, supabaseKey: key)
+        self.isConfigured = configured
 
-        guard !supabaseURLString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !supabaseURLString.uppercased().contains("YOUR_SUPABASE_URL_HERE") else {
-            fatalError("Please replace placeholder value for SUPABASE_URL in SupabaseConfig.plist with your actual Supabase URL.")
+        if configured {
+            print("Supabase client initialized successfully with URL: \(url.absoluteString)")
         }
-        
-        guard !supabaseAnonKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !supabaseAnonKey.uppercased().contains("YOUR_SUPABASE_ANON_KEY_HERE") else {
-            fatalError("Please replace placeholder value for SUPABASE_ANON_KEY in SupabaseConfig.plist with your actual Supabase Anon Key.")
-        }
-        
-        guard let url = URL(string: supabaseURLString) else {
-            fatalError("Invalid SUPABASE_URL in SupabaseConfig.plist: '\(supabaseURLString)'")
-        }
-
-        // Initialize the Supabase client
-        // Options can be configured here if needed, e.g., custom schema, headers, etc.
-        // let clientOptions = SupabaseClientOptions(schema: "public")
-        // self.client = SupabaseClient(supabaseURL: url, supabaseKey: supabaseAnonKey, options: clientOptions)
-        self.client = SupabaseClient(supabaseURL: url, supabaseKey: supabaseAnonKey)
-        
-        print("Supabase client initialized successfully with URL: \(url.absoluteString)")
-        // You can add a small test query here if you want to verify connection immediately,
-        // but be mindful of doing network operations in a synchronous init.
-        // For example (async):
-        // Task {
-        //     do {
-        //         let result = try await client.database.from("some_table").select().limit(1).execute()
-        //         print("Supabase test query successful: \(result.status)")
-        //     } catch {
-        //         print("Supabase test query failed: \(error)")
-        //     }
-        // }
     }
 }

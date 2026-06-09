@@ -34,9 +34,9 @@ struct CameraView: View {
                     .padding(.top, 50)
                 
                 Button(action: {
-                    viewModel.switchCamera()
+                    cameraViewModel.switchCamera()
                 }) {
-                    Image(systemName: viewModel.currentCameraPosition == .back ? "arrow.triangle.2.circlepath.camera.fill" : "arrow.triangle.2.circlepath.camera")
+                    Image(systemName: cameraViewModel.currentCameraPosition == .back ? "arrow.triangle.2.circlepath.camera.fill" : "arrow.triangle.2.circlepath.camera")
                         .font(.title)
                         .padding()
                         .background(Color.black.opacity(0.5))
@@ -58,17 +58,17 @@ struct CameraView: View {
                 Spacer() // Pushes button to the bottom
 
                 Button(action: {
-                    if viewModel.isRecording {
-                        viewModel.stopRecording()
+                    if cameraViewModel.isRecording {
+                        cameraViewModel.stopRecording()
                     } else {
-                        if viewModel.currentCameraPosition == .back { 
-                           // Example: viewModel.batPathWorldCoordinates.removeAll()
-                           // ARSwiftUIView.resetPathAnchor() 
+                        if cameraViewModel.currentCameraPosition == .back {
+                           // Example: cameraViewModel.batPathWorldCoordinates.removeAll()
+                           // ARSwiftUIView.resetPathAnchor()
                         }
-                        viewModel.startRecording()
+                        cameraViewModel.startRecording()
                     }
                 }) {
-                    Text(viewModel.isRecording ? "Stop Recording" : "Start Recording")
+                    Text(cameraViewModel.isRecording ? "Stop Recording" : "Start Recording")
                         .font(.headline)
                         .padding()
                         .frame(minWidth: 0, maxWidth: .infinity)
@@ -98,13 +98,9 @@ struct ARSwiftUIView: UIViewRepresentable {
     
     // To keep track of rendered points to avoid re-rendering everything
     @State private var lastRenderedPointCount = 0
-    
-    // Store the ARView instance to manage its session
-    private var arViewInstance: ARView?
 
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero)
-        self.arViewInstance = arView // Store the instance
 
         // Add the local bat path anchor to the scene
         arView.scene.addAnchor(localBatPathAnchor)

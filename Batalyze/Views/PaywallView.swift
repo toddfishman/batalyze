@@ -1,5 +1,5 @@
 import SwiftUI
-import Purchases // For Package type
+import RevenueCat // For Package / StoreProduct types
 
 struct PaywallView: View {
     @StateObject var viewModel = PaywallViewModel()
