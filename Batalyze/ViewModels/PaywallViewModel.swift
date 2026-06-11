@@ -1,5 +1,5 @@
 import Foundation
-import Purchases // RevenueCat SDK
+import RevenueCat // RevenueCat SDK (module `RevenueCat`, package `purchases-ios`)
 import Combine
 
 class PaywallViewModel: ObservableObject {
@@ -32,6 +32,13 @@ class PaywallViewModel: ObservableObject {
             self.error = nil
         }
         print("PaywallViewModel: Fetching offerings...")
+        guard Purchases.isConfigured else {
+            DispatchQueue.main.async {
+                self.isLoading = false
+                self.error = "Subscriptions are unavailable: RevenueCat is not configured. Add your key to RevenueCatConfig.plist."
+            }
+            return
+        }
         Purchases.shared.getOfferings { [weak self] (offerings, error) in
             guard let self = self else { return }
             DispatchQueue.main.async {
@@ -75,6 +82,14 @@ class PaywallViewModel: ObservableObject {
             self.error = nil // Clear previous errors
         }
         print("PaywallViewModel: Attempting to purchase package - \(package.identifier) (\(package.storeProduct.localizedTitle))")
+
+        guard Purchases.isConfigured else {
+            DispatchQueue.main.async {
+                self.purchasingState = .idle
+                self.error = "Purchases are unavailable: RevenueCat is not configured."
+            }
+            return
+        }
 
         Purchases.shared.purchase(package: package) { [weak self] (transaction, customerInfo, error, userCancelled) in
             guard let self = self else { return }

@@ -11,7 +11,9 @@ import SwiftUI // For ObservableObject, @Published
 import Vision // For potential initial frame processing
 import CoreMedia // For CMSampleBuffer
 import CoreGraphics // For CGPoint
-import TensorFlowLiteSwift // For TFLite model inference
+#if canImport(TensorFlowLiteSwift)
+import TensorFlowLiteSwift // For TFLite model inference (Tier B — add the SwiftPM/CocoaPods dependency to enable)
+#endif
 import ARKit // For SIMD3<Float> and potentially other AR data types
 import UIKit // For UIScreen
 
@@ -28,9 +30,11 @@ class CameraViewModel: ObservableObject {
     @Published var peakVelocityMps: Double = 0.0
     // TODO: Add @Published properties for other metrics if they need to update UI directly from here
 
-    // TFLite Interpreters
+    // TFLite Interpreters (only present when the TensorFlowLite dependency is linked)
+    #if canImport(TensorFlowLiteSwift)
     private var poseInterpreter: Interpreter?
     private var batInterpreter: Interpreter?
+    #endif
 
     // AR Data
     @Published var batPathWorldCoordinates: [SIMD3<Float>] = []
@@ -58,7 +62,9 @@ class CameraViewModel: ObservableObject {
         self.calibrationData = CalibrationData(pixelsPerMeter: 1000.0) // Placeholder for actual calibration
         // Initial camera setup will be called by checkCameraAuthorization if permission granted
         checkCameraAuthorization() // This will call setupCamera(position: .back)
+        #if canImport(TensorFlowLiteSwift)
         loadTFLiteModels() // Load models during initialization
+        #endif
     }
 
     func switchCamera() {
@@ -72,6 +78,7 @@ class CameraViewModel: ObservableObject {
         setupCamera(position: currentCameraPosition)
     }
 
+    #if canImport(TensorFlowLiteSwift)
     private func loadTFLiteModels() {
         // 1. Load Pose Estimation Model (e.g., pose_landmark_lite.tflite)
         do {
@@ -107,6 +114,7 @@ class CameraViewModel: ObservableObject {
             batInterpreter = nil // Ensure it's nil if loading failed
         }
     }
+    #endif // canImport(TensorFlowLiteSwift)
 
     func checkCameraAuthorization() {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -326,7 +334,10 @@ class CameraViewModel: ObservableObject {
         }
 
         // --- Bat/Pose Metrics (Back Camera using TFLite) ---
-        // This part only runs if currentCameraPosition == .back (due to the return above)
+        // This part only runs if currentCameraPosition == .back (due to the return above).
+        // The ML inference is compiled in only when the TensorFlowLite dependency is linked
+        // (Tier B). Without it, the camera/AR preview still runs; bat/pose detection is skipped.
+        #if canImport(TensorFlowLiteSwift)
         guard let poseInterpreter = self.poseInterpreter, let batInterpreter = self.batInterpreter else {
             // print("Interpreters not loaded for back camera processing.")
             return
@@ -336,9 +347,6 @@ class CameraViewModel: ObservableObject {
             print("Failed to get CVPixelBuffer from sample buffer.")
             return
         }
-        
-        let frameTimestamp = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
-        var detectedBatTipPosition: CGPoint? = nil
 
         // MARK: - Pose Model Inference
         do {
@@ -517,7 +525,8 @@ class CameraViewModel: ObservableObject {
             print("Error during bat detection model inference or parsing: \(error)")
             self.detectedObjects = [] // Clear on error
         }
-        
+        #endif // canImport(TensorFlowLiteSwift)
+
         // Determine Bat Tip and Update Metrics
         // Filter for objects specifically labeled "bat" or the relevant COCO label for baseball bat
         let targetBatLabel = COCOClassLabels.baseballBat.stringValue // "baseball bat"
@@ -703,10 +712,6 @@ private static func preprocessImage(pixelBuffer: CVPixelBuffer, targetSize: CGSi
             return nil
         }
 
-        // Get pixel data from CGImage
-        let width = cgImage.width
-        let height = cgImage.height
-        
         // Assumption: The CGImage created from CIImage via CIContext.createCGImage
         // is typically in a 32-bit RGBA or BGRA format. For TFLite, we usually need RGB.
         // We will iterate through pixels and extract R, G, B components.

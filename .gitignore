@@ -1,0 +1,25 @@
+# Xcode / Swift
+*.xcodeproj
+*.xcworkspace
+!default.xcworkspace
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# macOS
+.DS_Store
+
+# Secrets — DO NOT commit real keys. The committed *.plist files contain placeholders only.
+# If you keep a local copy with real keys, name it *.local.plist and it will be ignored.
+*.local.plist

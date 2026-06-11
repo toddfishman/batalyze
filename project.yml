@@ -1,0 +1,57 @@
+# XcodeGen project specification for Batalyze.
+#
+# This repo does NOT commit the generated .xcodeproj (it's in .gitignore). Generate it with:
+#
+#   brew install xcodegen      # one time
+#   xcodegen generate          # creates Batalyze.xcodeproj
+#   open Batalyze.xcodeproj
+#
+# Swift Package dependencies are resolved automatically by Xcode on first open.
+name: Batalyze
+options:
+  bundleIdPrefix: com.batalyze
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: "2.0.0"
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios
+    from: "4.31.0"
+  # TensorFlow Lite is intentionally NOT wired up yet. The ML inference path is
+  # gated behind `#if canImport(TensorFlowLiteSwift)` so the app builds and launches
+  # without it (Tier A). To enable on-device inference (Tier B), add a TensorFlow Lite
+  # dependency (e.g. via CocoaPods `TensorFlowLiteSwift`) and supply real .tflite models.
+
+targets:
+  Batalyze:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Batalyze
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.batalyze.app
+        PRODUCT_NAME: Batalyze
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: Batalyze/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        # Set your Apple Developer Team ID here (or via Xcode's Signing & Capabilities).
+        DEVELOPMENT_TEAM: ""
+    dependencies:
+      - package: Supabase
+        product: Supabase
+      - package: RevenueCat
+        product: RevenueCat
