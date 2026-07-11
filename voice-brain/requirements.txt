@@ -1,0 +1,9 @@
+# The brain (always required)
+anthropic>=0.40
+requests>=2.31
+
+# Audio front-end (only needed for the full voice loop, not --text mode)
+faster-whisper>=1.0
+openwakeword>=0.6
+sounddevice>=0.4
+numpy>=1.24
