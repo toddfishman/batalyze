@@ -41,7 +41,7 @@ class PurchaseService: NSObject, ObservableObject { // Inherit from NSObject and
             return
         }
 
-        if apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || apiKey.uppercased().contains("YOUR_REVENUECAT_API_KEY_HERE") {
+        if apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || apiKey.uppercased().hasPrefix("YOUR_REVENUECAT_API_KEY") {
             print("ERROR: Please replace placeholder value in RevenueCatConfig.plist with your actual RevenueCat Public API Key.")
             // Depending on strictness, you might choose not to configure Purchases or to use a sandbox key.
             // For now, we'll just print the error and not configure.

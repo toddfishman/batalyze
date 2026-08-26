@@ -18,10 +18,10 @@ class OpenAIService {
             fatalError("OPENAI_API_KEY or OPENAI_ASSISTANT_ID not found or not strings in OpenAIConfig.plist.")
         }
 
-        if apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || apiKey.uppercased().contains("YOUR_OPENAI_API_KEY_HERE") {
+        if apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || apiKey.uppercased().hasPrefix("YOUR_OPENAI_API_KEY") {
             fatalError("Please replace placeholder OPENAI_API_KEY in OpenAIConfig.plist with your actual OpenAI API Key.")
         }
-        if assistantIdString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || assistantIdString.uppercased().contains("YOUR_OPENAI_ASSISTANT_ID_HERE") {
+        if assistantIdString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || assistantIdString.uppercased().hasPrefix("YOUR_OPENAI_ASSISTANT_ID") {
             fatalError("Please replace placeholder OPENAI_ASSISTANT_ID in OpenAIConfig.plist with your actual OpenAI Assistant ID.")
         }
         
