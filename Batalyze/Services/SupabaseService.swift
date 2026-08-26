@@ -23,12 +23,12 @@ class SupabaseService {
         }
 
         guard !supabaseURLString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !supabaseURLString.uppercased().contains("YOUR_SUPABASE_URL_HERE") else {
+              !supabaseURLString.uppercased().hasPrefix("YOUR_SUPABASE_URL") else {
             fatalError("Please replace placeholder value for SUPABASE_URL in SupabaseConfig.plist with your actual Supabase URL.")
         }
         
         guard !supabaseAnonKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !supabaseAnonKey.uppercased().contains("YOUR_SUPABASE_ANON_KEY_HERE") else {
+              !supabaseAnonKey.uppercased().hasPrefix("YOUR_SUPABASE_ANON_KEY") else {
             fatalError("Please replace placeholder value for SUPABASE_ANON_KEY in SupabaseConfig.plist with your actual Supabase Anon Key.")
         }
         
